@@ -1,162 +1,87 @@
 # Andreatta Fold-Change Comparison Dashboard
 
-Interactive fold-change explorer for the genotype-comparison transcriptomics study from:
+> Andreatta, G., Scaramuzza, F., Ćorić, A., Orel, L., Mat, A. M., Takekata, H., Poehn, B., Milivojev, N., & Tessmar-Raible, K. (2026). Photoreceptor control of *Platynereis* growth and lifespan via evolutionarily conserved molecular pathways. *PNAS, 123*(12), e2514719123. https://doi.org/10.1073/pnas.2514719123
 
-> Andreatta, G. et al. (2026). *PNAS* 123(12):e2514719123. https://doi.org/10.1073/pnas.2514719123
+**Dashboard authors:** Alina Krawczynski, Rannyele Passos Ribeiro (built with assistance from Claude).
+**Lab:** Özpolat Lab, Washington University in St. Louis. **Year:** 2026
 
-**Authors:** Alina Krawczynski, Rannyele Passos Ribeiro (built with assistance from Claude)
+Installation, quick start and how to cite the dashboards are in the [main README](../README.md).
 
-**Lab:** Özpolat Lab, Washington University in St. Louis
+## What this dashboard shows
 
-**Year:** 2026
-
-## What this is
-
-A self-contained Jupyter dashboard for exploring log2 fold-change results across ~20 pairwise
-differential-expression comparisons between specific *Platynereis dumerilii* genotypes
-(l-cry⁻ᐟ⁻, nr0b1/2⁻ᐟ⁻, nr0b1/2⁺ᐟ⁻, and their respective wild types). Unlike the other dashboards
-in this series, there's no single expression matrix here. Instead, pick genes by raw ID or by a
-curated gene symbol, then generate significance-colored bar charts, a hierarchically-clustered
-log2FC heatmap, and annotation lookups; all exportable as publication-ready vector PDFs and CSVs
-to a folder of your choosing.
-
-Built directly from the paper's own precomputed differential-expression tables (PNAS Datasets S1,
-S3, S4), which the notebook reads from the original supplementary files each time it runs.
+Log2 fold-change results from ~20 pairwise differential-expression (DE) comparisons between
+*Platynereis dumerilii* genotypes (l-cry⁻ᐟ⁻, nr0b1/2⁻ᐟ⁻, nr0b1/2⁺ᐟ⁻, and their respective wild
+types). Unlike the other dashboards, there is no single expression matrix: the dashboard shows the
+**log2 fold change of each gene across whichever pairwise comparisons it was tested in**, as
+significance-colored bar charts, a hierarchically clustered log2FC heatmap, and annotation lookups.
 
 ## What's in this folder
 
 | File | What it is |
 |---|---|
-| `Fold_Change_Comparison_Dashboard.ipynb` | The dashboard notebook. Open this in Jupyter. |
+| `Fold_Change_Comparison_Dashboard.ipynb` | The dashboard notebook. |
 | `pnas.2514719123.sd01.xlsx` | PNAS Dataset S1: l-cry DE results, immature and premature female heads (4 sheets). |
 | `pnas.2514719123.sd03.xlsx` | PNAS Dataset S3: l-cry and nr0b1/2 DE results, immature heads, two independent analyses (8 sheets). |
 | `pnas.2514719123.sd04.xlsx` | PNAS Dataset S4: nr0b1/2 and l-cry DE results, immature worms (8 sheets). |
 | `pnas.2514719123.sd05.xlsx` | PNAS Dataset S5: the authors' curated genes of interest with clean gene symbols, used for symbol-based search. |
 
-**About the data files and their license.** The four `.xlsx` files are the paper's supplementary
-Datasets S1, S3, S4 and S5, included exactly as published and unmodified. They are © the authors and
-distributed under the [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 license
-(CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/); the originals are available
-from the paper's Supporting Information at <https://doi.org/10.1073/pnas.2514719123>. Because that
-license does not allow sharing modified versions, this repository does not include any combined or
-cleaned copy of the data. Instead, when the notebook runs it reads the 20 DE sheets and the 4 curated
-sheets, combines them, removes the duplicate rows present in Dataset S3A as published, and parses the
-annotation strings, all in memory. Nothing modified is written to disk. Loading takes about 20 to 30
-seconds. The license on these four files is separate from the license on this repository's own code.
+**Data files and license.** The four `.xlsx` files are the paper's supplementary Datasets S1, S3, S4
+and S5, included exactly as published and unmodified. They are © the authors and distributed under
+the [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 license (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/),
+which does not permit sharing modified versions; the originals are available from the paper's
+Supporting Information at <https://doi.org/10.1073/pnas.2514719123>. This repository therefore does
+not include any combined or cleaned copy of the data. Instead, when the notebook runs, it reads the
+20 DE sheets and the 4 curated sheets and combines and cleans them in memory (about 20 to 30
+seconds).
 
----
+## About the data
 
-## Getting started (no prior Python/Jupyter experience needed)
+- **Gene IDs.** Each comparison was mapped onto either the draft **genome** (`XLOC_...` gene IDs,
+  from the pdumv021 annotation of Mutemi et al. 2025) or a **reference transcriptome**
+  (`comp..._c#_seq#` IDs, from the HALR01 head transcriptome of Schenk et al. 2019). 99.9% of the
+  `XLOC_...` IDs are in pdumv021 (the rest are mitochondrial genes such as `gene-COX2`), and 99.8% of
+  the `comp...` IDs are in HALR01 (the rest are entries flagged `_contamination`).
+- **Normalization.** This dashboard does not show absolute expression, so no normalization is
+  performed here. Every log2FC and padj value is read directly from the paper's precomputed DE
+  tables, generated with the authors' own normalization and DE-testing pipeline (see the paper's
+  Methods).
+- **Significance.** Bars are colored red (significant up), blue (significant down) or gray (not
+  significant, padj ≥ 0.05). Bars above zero mean higher in the mutant.
+- **Why many comparisons show "Not tested".** Genome-mapped (`XLOC_...`) and transcriptome-mapped
+  (`comp...`) genes are two separate ID spaces, so a genome gene never has data in a
+  transcriptome-mapped sheet and vice versa. Dataset S1 also covers only a curated subset of genes
+  for specific figure panels, while S3 and S4 are much larger. Untested comparisons are left out of
+  the bar charts and shown as `-` in the status table.
 
-You only have to do steps 1–2 once per computer.
+### Data quirks handled when the files are loaded
 
-### 1. Install Python
+- Dataset S3A, as published, repeats the same 2,319-row gene list about 30 times, so its ~66,745
+  exact-duplicate rows are removed.
+- Annotation strings were parsed into a clean best-hit description from the compound BLAST format.
+- Dataset S5's curated gene-of-interest list (with clean, human-readable gene symbols like
+  `cp17a1/2`, `dhr11`) is used as a symbol-search shortcut.
 
-Download and install **Miniconda** (a small, free Python distribution):
-<https://www.anaconda.com/download/success> → "Miniconda Installers" → pick your operating system.
-Accept the default options during installation.
+## Reference transcriptomes
 
-- **Windows:** this also installs a program called **Anaconda Prompt** (that's the "terminal"
-  referred to below).
-- **macOS / Linux:** use the built-in **Terminal** app.
+The BLAST search covers both kinds of gene IDs in this dataset, using two references:
 
-### 2. Download this project
+- **pdumv021** transcripts, for the genome-mapped `XLOC_...` genes. Each transcript's FASTA header
+  carries its `XLOC_...` gene ID, so a hit maps directly onto a gene in the dashboard.
+  Mutemi, K. N., Simakov, O., Pan, L., Santangeli, L., Null, R. W., et al. (2025). A genome resource for the marine annelid *Platynereis* spp. *BMC Genomics, 26*, 665. https://doi.org/10.1186/s12864-025-11727-2
+- **HALR01** head transcriptome (ENA TSA [HALR01](https://www.ebi.ac.uk/ena/browser/view/HALR01)),
+  for the transcriptome-mapped `comp..._c#_seq#` genes.
+  Schenk, S., Bannister, S. C., Sedlazeck, F. J., Anrather, D., Minh, B. Q., Bileck, A., Hartl, M., von Haeseler, A., Gerner, C., Raible, F., & Tessmar-Raible, K. (2019). Combined transcriptome and proteome profiling reveals specific molecular brain signatures for sex, maturation and circalunar clock phase. *eLife, 8*, e41556. https://doi.org/10.7554/eLife.41556
 
-On the GitHub page for this repository, click the green **`<> Code`** button → **Download ZIP**,
-then unzip it somewhere easy to find (e.g. your Desktop). If you know how to use `git`, you can
-instead run `git clone <repository-url>`.
+## BLAST search settings
 
-### 3. Open a terminal in this folder
-
-Open Anaconda Prompt (Windows) or Terminal (Mac/Linux) and move into this dashboard's folder.
-For example, if you unzipped the project onto your Desktop:
-
-```bash
-cd Desktop/annelid-expression-dashboards/Andreatta2026_FoldChange_Dashboard
-```
-
-(Type `cd ` with a space then drag the folder onto the terminal window to fill in the path
-automatically, then press Enter.)
-
-### 4. Start Jupyter
-
-```bash
-pip install notebook
-jupyter notebook
-```
-
-This opens Jupyter in your web browser. Click **`Fold_Change_Comparison_Dashboard.ipynb`** to open
-the notebook.
-
-### 5. Run the notebook
-
-The **first code cell is a dependency check**. It automatically installs any Python packages the
-notebook needs that you don't already have. Run it first (select it and press **Shift+Enter**).
-If it installs anything, it will tell you to restart the kernel: do **Kernel → Restart Kernel**,
-then continue.
-
-Then run everything: **Kernel → Restart Kernel and Run All Cells**. Scroll to the bottom, the
-interactive dashboard appears under the last cell.
-
-> If you prefer to install the packages yourself instead of letting the first cell do it:
-> ```bash
-> pip install pandas numpy matplotlib seaborn scipy ipywidgets openpyxl
-> ```
-
-### 6. Use the dashboard
-
-1. **Choose a Pairwise Comparison, then its Details** — pick one genotype comparison, then any
-   subset of its tissue/mapping/DE-analysis variants.
-2. **Choose Target Genes** — filter/click from the gene list, paste raw IDs or gene symbols, or
-   search by annotation keyword (e.g. "cytochrome", "kinase").
-3. Click **🎯 Generate Visuals (View Only)** to preview fold-change bar charts, the multi-gene
-   heatmap, and annotation tables on-screen, or **💾 Export Active Results** to save vector PDFs
-   and CSVs to a folder you choose (via the folder-browse button or by typing a path).
-
-A colorblind-safe palette toggle (Purple-Orange / Brown-Teal / Cividis) is available next to the
-default red-blue scheme for both the bar charts and the heatmap.
-
----
-
-## Normalization
-
-This dashboard doesn't show absolute expression at all, so there's no normalization step
-performed here. Every log2FC/padj value plotted is read directly from the paper's own precomputed
-differential-expression tables, which the paper generated with its own upstream normalization and
-DE-testing pipeline; see the paper's Methods for that procedure.
-
-## BLAST sequence search (optional)
-
-The notebook has an optional cell that lets you paste a nucleotide sequence and find the matching
-transcript in the **HALR01** reference transcriptome (ENA TSA accession `HALR01`; 99.8% of this
-dashboard's transcriptome-mapped gene IDs are in it, and the rest are entries flagged `_contamination`). **Everything else in the dashboard works
-without this**: if BLAST isn't set up, that one cell just prints a short reminder and nothing
-else is affected.
-
-To enable it:
-
-1. **Install NCBI BLAST+** (the free `blastn` / `makeblastdb` / `blastdbcmd` toolkit):
-   - **Windows / macOS:** download the installer from
-     <https://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/> and run it.
-   - **conda (any OS):** `conda install -c bioconda blast`
-   - The notebook finds BLAST+ automatically as long as it's on your system `PATH` (the installers
-     and conda both do this for you). If it's somewhere unusual, set `BLAST_BIN_DIR` at the top of
-     the BLAST code cell to the folder containing the executables.
-2. **Get the search database** (it's too large to keep in the repository itself). Choose one:
-   - **Download it ready-made (easiest):** download `andreatta2026_blast_db.zip` from this
-     repository's [BLAST databases release](https://github.com/RNA-seq-Annelid-Notebooks-Ozpolat-Lab/annelid-expression-dashboards/releases/tag/blast-databases-v1) and unzip it inside this dashboard folder. It
-     creates the **`blast_db/`** folder the notebook looks for.
-   - **Build it yourself:** download the transcriptome from ENA (TSA accession
-     [`HALR01`](https://www.ebi.ac.uk/ena/browser/view/HALR01); direct link: <https://ftp.ebi.ac.uk/pub/databases/ena/tsa/public/hal/HALR01.fasta.gz>), unzip it,
-     then run the commands in the comment at the top of the BLAST code cell (rewrite the FASTA
-     headers, run `makeblastdb`). Put the resulting files in a folder called **`blast_db/`** next
-     to the notebook.
-
-Note this only covers transcriptome-mapped (`comp..._c#_seq#`) genes. Genome-mapped (`XLOC_...`)
-genes aren't searchable this way, since no matching genome reference sequence is available.
-
-## Citation
-
-If you use this dashboard, please cite the original paper:
-
-> Andreatta, G. et al. (2026). PNAS 123(12):e2514719123. https://doi.org/10.1073/pnas.2514719123
+- **Database:** `andreatta2026_blast_db.zip` from the repository's [BLAST databases release](https://github.com/RNA-seq-Annelid-Notebooks-Ozpolat-Lab/annelid-expression-dashboards/releases/tag/blast-databases-v1),
+  containing both references (`blast_db/andreatta_transcriptome` for HALR01 and
+  `blast_db/andreatta_pdumv021` for pdumv021). Every search runs against both; the **Reference**
+  column in the results shows which one each hit came from.
+- **Search settings:** searches use **dc-megablast** (made for cross-species and moderately divergent
+  sequences) and only report hits with an **E-value of 1e-5 or lower**, so every hit shown is a
+  statistically significant match. Both are set by `BLAST_TASK` and `BLAST_EVALUE_CUTOFF` in the
+  notebook's **⚙️ Settings** cell if you want a stricter or looser search.
+- **Building the databases yourself:** HALR01 headers are rewritten so the `comp..._c#_seq#` ID comes
+  first, then each FASTA is built with `makeblastdb -dbtype nucl -parse_seqids`. The exact commands
+  are in the comment at the top of the notebook's BLAST setup cell.
